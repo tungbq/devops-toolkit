@@ -7,7 +7,10 @@ on:
       - 'Dockerfile'
       - 'scripts/*'
       - '.github/workflows/docker-image-ci.yml'
-      - 'samples/'
+      - 'samples/**'
+      - 'entrypoint.sh'
+      - 'toolkit_info.json'
+      - '.trivyignore'
 
 # Abort the previous running CI workflow in the same pull request
 concurrency:

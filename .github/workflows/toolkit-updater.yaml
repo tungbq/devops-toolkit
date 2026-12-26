@@ -2,7 +2,7 @@ name: Update Toolkit
 
 on:
   schedule:
-    - cron: '0 0 */14 * 6' # Run every 14 days on Saturday at midnight
+    - cron: '0 0 1,15 * *' # 1st and 15th of each month at midnight
   workflow_dispatch:
 
 jobs:

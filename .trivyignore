@@ -1,22 +1,21 @@
-# Vulnerabilities in Go modules vendored inside upstream release binaries we
-# download as-is (kubectl, terraform). A fix exists in the Go module itself,
-# but no kubectl/terraform release has been cut yet that picks it up, so
-# there is nothing in this repo to bump. Re-evaluate this list whenever
-# KUBECTL_VERSION or TERRAFORM_VERSION changes and drop any CVE that's
-# resolved in the new release.
+# Findings in Go code compiled into upstream release binaries that we install
+# as-is. The fix is in the Go toolchain or module, so it only reaches this image
+# when the tool publishes a new release; there is nothing to bump here.
+# These are accepted risks, not false positives.
+#
+# Re-check by 2027-01-25, and whenever a tool below is bumped. Drop every entry
+# the new release resolves.
 
-# kubectl v1.36.2 - golang.org/x/net / stdlib
-CVE-2026-25681
-CVE-2026-27136
-CVE-2026-33814
-CVE-2026-39821
-CVE-2026-39822
+# helm 3.22.2, terraform 1.17.3, kubectl 1.38.0 - golang.org/x/net
+CVE-2026-78661
+CVE-2026-97044
 
-# terraform v1.15.8 - stdlib
-CVE-2026-27145
-CVE-2026-42504
+# helm 3.22.2, terraform 1.17.3 - Go standard library
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97053
 
-# gh v2.96.0 and terraform v1.15.8 - vendored google.golang.org/grpc
-# Fixed in grpc-go v1.82.1, but neither upstream has cut a release with the
-# bump yet. Re-evaluate whenever GH_VERSION or TERRAFORM_VERSION changes.
-GHSA-hrxh-6v49-42gf
+# False positive: the flaw is in setuptools.package_index. Azure CLI's pip only
+# vendors pkg_resources from setuptools 70.3.0 (listed in pip/_vendor/bom.cdx.json);
+# package_index is not in the image. The installed setuptools is newer.
+CVE-2025-47273

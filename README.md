@@ -112,15 +112,15 @@ Built on `ubuntu:24.04` base image
 | Name       | Version                 | Release                                                                      | Usage                                              |
 | :--------- | :---------------------- | :--------------------------------------------------------------------------- | :------------------------------------------------- |
 | Python     | PYTHON_VERSION=3.12     | [Check](https://www.python.org/downloads/source/)                            | [python_usage](./docs/usage/python_usage.md)       |
-| Ansible    | ANSIBLE_VERSION=2.21.1  | [Check](https://api.github.com/repos/ansible/ansible/releases/latest)        | [ansible_usage](./docs/usage/ansible_usage.md)     |
-| Terraform  | TERRAFORM_VERSION=1.15.8 | [Check](https://releases.hashicorp.com/terraform/)                           | [terraform_usage](./docs/usage/terraform_usage.md) |
-| Kubectl    | KUBECTL_VERSION=1.36.2  | [Check](https://dl.k8s.io/release/stable.txt)                                | [kubectl_usage](./docs/usage/kubectl_usage.md)     |
-| Helm       | HELM_VERSION=3.21.3     | [Check](https://github.com/helm/helm/releases)                               | [helm_usage](./docs/usage/helm_usage.md)           |
-| GitHub CLI | GH_VERSION=2.96.0       | [Check](https://github.com/cli/cli/releases)                                 | [githubcli_usage](./docs/usage/githubcli_usage.md) |
-| AwsCLI     | AWSCLI_VERSION=2.35.21  | [Check](https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst)      | [awscli_usage](./docs/usage/awscli_usage.md)       |
-| AzureCLI   | AZURECLI_VERSION=2.88.0 | [Check](https://learn.microsoft.com/en-us/cli/azure/release-notes-azure-cli) | [azurecli_usage](./docs/usage/azurecli_usage.md)   |
-| GCloudCLI  | GCLOUD_VERSION=575.0.1  | [Check](https://cloud.google.com/sdk/docs/release-notes)                     | [gcloudcli_usage](./docs/usage/gcloudcli_usage.md) |
-| PowerShell | PS_VERSION=7.6.3        | [Check](https://github.com/PowerShell/PowerShell/releases)                   | [powershell_usage](./docs/usage/powershell_usage.md) |
+| Ansible    | ANSIBLE_VERSION=2.21.7  | [Check](https://api.github.com/repos/ansible/ansible/releases/latest)        | [ansible_usage](./docs/usage/ansible_usage.md)     |
+| Terraform  | TERRAFORM_VERSION=1.17.3 | [Check](https://releases.hashicorp.com/terraform/)                           | [terraform_usage](./docs/usage/terraform_usage.md) |
+| Kubectl    | KUBECTL_VERSION=1.38.0  | [Check](https://dl.k8s.io/release/stable.txt)                                | [kubectl_usage](./docs/usage/kubectl_usage.md)     |
+| Helm       | HELM_VERSION=3.22.2     | [Check](https://github.com/helm/helm/releases)                               | [helm_usage](./docs/usage/helm_usage.md)           |
+| GitHub CLI | GH_VERSION=2.108.0       | [Check](https://github.com/cli/cli/releases)                                 | [githubcli_usage](./docs/usage/githubcli_usage.md) |
+| AwsCLI     | AWSCLI_VERSION=2.44.8  | [Check](https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst)      | [awscli_usage](./docs/usage/awscli_usage.md)       |
+| AzureCLI   | AZURECLI_VERSION=2.94.1 | [Check](https://learn.microsoft.com/en-us/cli/azure/release-notes-azure-cli) | [azurecli_usage](./docs/usage/azurecli_usage.md)   |
+| GCloudCLI  | GCLOUD_VERSION=596.0.2  | [Check](https://cloud.google.com/sdk/docs/release-notes)                     | [gcloudcli_usage](./docs/usage/gcloudcli_usage.md) |
+| PowerShell | PS_VERSION=7.7.1        | [Check](https://github.com/PowerShell/PowerShell/releases)                   | [powershell_usage](./docs/usage/powershell_usage.md) |
 
 And more tools to be implemented...
 

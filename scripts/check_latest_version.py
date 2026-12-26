@@ -2,6 +2,7 @@ import requests
 import re
 import json
 import argparse
+import sys
 
 class VersionParser:
     def __init__(self):
@@ -36,6 +37,27 @@ class VersionParser:
             raise Exception(f"Version number not found for {name}.")
         
         return latest_version
+
+    def newest_in_track(self, name, candidates, track):
+        # Stay on one release line: newer majors/minors can break the image
+        # or users' scripts, so moving lines is a deliberate manual change.
+        matching = [v for v in candidates if re.fullmatch(re.escape(track) + r"(\.\d+)+", v)]
+        if not matching:
+            raise Exception(f"No {track}.x release found for {name}.")
+        latest_version = max(matching, key=lambda v: tuple(map(int, v.split("."))))
+        print(f"Latest version of {name}: {latest_version}")
+        return latest_version
+
+    def check_ansible_version(self):
+        # ansible-core 2.22+ needs Python 3.13; Ubuntu 24.04 ships 3.12.
+        req = self.do_http_request("https://pypi.org/pypi/ansible-core/json")
+        return self.newest_in_track("Ansible", req["releases"], "2.21")
+
+    def check_helm_version(self):
+        # Helm 4 has breaking changes; stay on Helm 3.
+        req = self.do_http_request("https://api.github.com/repos/helm/helm/releases?per_page=100")
+        tags = [r["tag_name"].lstrip("v") for r in req if not r["prerelease"]]
+        return self.newest_in_track("Helm", tags, "3")
 
     def check_python_version(self):
         # Specifying the Python version for installation via apt (saves time and reduces image size). Refer to issue #104.
@@ -80,7 +102,7 @@ def main(output_file):
         versions["python3"] = python_version
 
         # Ansible
-        ansible_version = version_parser.check_github_release_version("Ansible", "ansible/ansible")
+        ansible_version = version_parser.check_ansible_version()
         versions["ansible"] = ansible_version
 
         # Terraform
@@ -92,7 +114,7 @@ def main(output_file):
         versions["kubectl"] = kubectl_version
 
         # Helm
-        helm_version = version_parser.check_github_release_version("Helm", "helm/helm")
+        helm_version = version_parser.check_helm_version()
         versions["helm"] = helm_version
 
         # GitHub CLI
@@ -125,7 +147,8 @@ def main(output_file):
             json.dump(versions, json_file, indent=2)
         print(f"Version data written to '{output_file}'")
     except Exception as e:
-        print(f"An error occurred: {e}")
+        # Exit non-zero so the workflow fails instead of reporting "no updates"
+        sys.exit(f"An error occurred: {e}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Parse toolkit versions and write to a JSON file.")

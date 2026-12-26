@@ -1,0 +1,51 @@
+{% extends "main.html" %}
+{% set run = "docker run -it --rm tungbq/devops-toolkit:latest" %}
+
+{% block tabs %}
+  {{ super() }}
+  <div class="home">
+    <section class="hero">
+      <div class="inner">
+        <h1>Your DevOps tools in one container</h1>
+        <p>Terraform, kubectl, Helm, Ansible and the big cloud CLIs, ready in one image. Nothing to install but Docker, and the same versions for everyone on the team.</p>
+        <div class="command">
+          <code>{{ run }}</code>
+          <button type="button" class="copy" title="Copy" aria-label="Copy the command" data-clipboard-text="{{ run }}">{% include ".icons/material/content-copy.svg" %}</button>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary" href="{{ 'usage/run_mode/' | url }}">Read the guide</a>
+          <a class="btn" href="https://hub.docker.com/r/tungbq/devops-toolkit">Docker Hub</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="inner">
+        <h2>What is inside</h2>
+        <div class="tools">
+          {% for name, icon, guide, version in tools %}
+            <a class="tool" href="{{ ('usage/' ~ guide ~ '_usage/') | url }}">
+              {% include ".icons/" ~ icon ~ ".svg" %}
+              <span><strong>{{ name }}</strong><code>{{ version }}</code></span>
+            </a>
+          {% endfor %}
+        </div>
+        <p class="note">Also Git, jq, curl and an SSH client. For a fixed set of versions, use a <a href="https://github.com/tungbq/devops-toolkit/releases">release tag</a> instead of <code>latest</code>.</p>
+      </div>
+    </section>
+
+    <section class="band band--alt">
+      <div class="inner">
+        <h2>Why use it</h2>
+        <dl class="points">
+          <div><dt>Same tools everywhere</dt><dd>One image for laptops, servers and pipelines.</dd></div>
+          <div><dt>Checked before release</dt><dd>Installed versions are compared with the list above, and sample code for the tools is run.</dd></div>
+          <div><dt>Scanned for vulnerabilities</dt><dd>A release is blocked when a serious finding has a fix available.</dd></div>
+          <div><dt>Keeps your settings</dt><dd>Mount your cloud, SSH and Kubernetes folders to use your own accounts.</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block container %}{% endblock %}

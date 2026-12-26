@@ -1,0 +1,71 @@
+site_name: DevOps Toolkit
+site_url: https://devopstoolkit.tungbq.dev/
+site_description: One container image with Terraform, kubectl, Helm, Ansible and the AWS, Azure and Google Cloud CLIs. Pinned, checked and scanned before every release.
+repo_url: https://github.com/tungbq/devops-toolkit
+repo_name: tungbq/devops-toolkit
+copyright: Copyright &copy; 2024&ndash;2026 Tung Leo and contributors
+
+docs_dir: ../docs
+site_dir: _site
+hooks: [hooks.py]
+
+theme:
+  name: material
+  custom_dir: theme
+  logo: images/icon.png
+  favicon: images/icon.png
+  font:
+    text: IBM Plex Sans
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/brightness-7, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/brightness-4, name: Switch to light mode }
+  features: [navigation.tabs, navigation.tabs.sticky, navigation.top, navigation.footer, content.code.copy]
+  icon:
+    repo: fontawesome/brands/github
+
+extra_css: [stylesheets/site.css]
+
+plugins: [search]
+
+# Notes for contributors, and a list the navigation replaces
+exclude_docs: |
+  build/
+  others/
+  usage/README.md
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - pymdownx.magiclink
+  - pymdownx.highlight
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Guides:
+      - Ways to run it: usage/run_mode.md
+      - Windows: usage/windows_usage.md
+      - Terraform: usage/terraform_usage.md
+      - Ansible: usage/ansible_usage.md
+      - kubectl: usage/kubectl_usage.md
+      - Helm: usage/helm_usage.md
+      - AWS CLI: usage/awscli_usage.md
+      - Azure CLI: usage/azurecli_usage.md
+      - Google Cloud CLI: usage/gcloudcli_usage.md
+      - GitHub CLI: usage/githubcli_usage.md
+      - PowerShell: usage/powershell_usage.md
+      - Python: usage/python_usage.md
+  - Troubleshooting: troubleshooting/TROUBLESHOOTING.md
+  - Security: security.md

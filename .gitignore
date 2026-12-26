@@ -36,3 +36,7 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+
+# Website
+website/_site/
+website/__pycache__/

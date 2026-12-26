@@ -13,7 +13,9 @@ ARG TZ=UTC
 # names: libicu74 (was libicu70), libssl3t64 (was libssl3), libgcc-s1 (was
 # libgcc1), liblttng-ust1t64 (was liblttng-ust1).
 ARG PYTHON_VERSION=3.12
+# apt-get upgrade picks up security fixes published after the base image was built
 RUN apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -45,64 +47,79 @@ RUN apt-get update && \
 # protection exists to stop pip from fighting apt on a general-purpose
 # system - it doesn't apply here, since this container's system Python
 # is entirely dedicated to running this toolkit.
-RUN curl -k https://bootstrap.pypa.io/get-pip.py -o get-pip.py && \
+RUN curl -fsSL https://bootstrap.pypa.io/get-pip.py -o get-pip.py && \
     python3 get-pip.py --break-system-packages && \
     rm get-pip.py
 
 # Install Ansible
 # cryptography is pinned explicitly (rather than left to ansible-core's
 # transitive resolution) because older wheels bundle a vulnerable OpenSSL
-ARG ANSIBLE_VERSION=2.21.1
-ARG CRYPTOGRAPHY_VERSION=49.0.0
+ARG ANSIBLE_VERSION=2.21.7
+ARG CRYPTOGRAPHY_VERSION=50.0.2
 RUN python3 -m pip install --break-system-packages ansible-core==${ANSIBLE_VERSION} cryptography==${CRYPTOGRAPHY_VERSION}
 
+# Every download below picks the build matching the image architecture
+# (amd64 or arm64) and, where upstream publishes a checksum, verifies it.
+
 # Install Terraform
-ARG TERRAFORM_VERSION=1.15.8
+ARG TERRAFORM_VERSION=1.17.3
 RUN mkdir /tmp/terraform_env/ && \
     cd /tmp/terraform_env/ && \
-    wget https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip && \
-    unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip && \
+    ARCH=$(dpkg --print-architecture) && \
+    ZIP=terraform_${TERRAFORM_VERSION}_linux_${ARCH}.zip && \
+    curl -fsSLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/${ZIP}" && \
+    curl -fsSLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_SHA256SUMS" && \
+    grep " ${ZIP}$" terraform_${TERRAFORM_VERSION}_SHA256SUMS | sha256sum -c - && \
+    unzip ${ZIP} && \
     cp terraform /usr/local/bin/ && \
     rm -rf /tmp/terraform_env/
 
 # Install Kubectl
-ARG KUBECTL_VERSION=1.36.2
+ARG KUBECTL_VERSION=1.38.0
 RUN mkdir /tmp/kubectl_env/ && \
     cd /tmp/kubectl_env/ && \
-    curl -LO "https://dl.k8s.io/release/v$KUBECTL_VERSION/bin/linux/amd64/kubectl" && \
+    URL="https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/$(dpkg --print-architecture)/kubectl" && \
+    curl -fsSLO "$URL" && \
+    echo "$(curl -fsSL "$URL.sha256")  kubectl" | sha256sum -c - && \
     chmod +x kubectl && \
     mv ./kubectl /usr/local/bin/kubectl && \
     rm -rf /tmp/kubectl_env/
 
 # Install Helm
-ARG HELM_VERSION=3.21.3
+ARG HELM_VERSION=3.22.2
 RUN mkdir /tmp/helm_env/ && \
     cd /tmp/helm_env/ && \
-    wget https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz && \
-    tar -xvzf helm-v${HELM_VERSION}-linux-amd64.tar.gz && \
-    mv linux-amd64/helm /usr/local/bin/helm && \
+    ARCH=$(dpkg --print-architecture) && \
+    TAR=helm-v${HELM_VERSION}-linux-${ARCH}.tar.gz && \
+    curl -fsSLO "https://get.helm.sh/${TAR}" && \
+    curl -fsSL "https://get.helm.sh/${TAR}.sha256sum" | sha256sum -c - && \
+    tar -xzf ${TAR} && \
+    mv linux-${ARCH}/helm /usr/local/bin/helm && \
     rm -rf /tmp/helm_env/
 
 # Install GitHub CLI
-ARG GH_VERSION=2.96.0
+ARG GH_VERSION=2.108.0
 RUN mkdir /tmp/gh_env/ && \
     cd /tmp/gh_env/ && \
-    wget https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz && \
-    tar -xvzf gh_${GH_VERSION}_linux_amd64.tar.gz && \
-    cp gh_${GH_VERSION}_linux_amd64/bin/gh /usr/local/bin/gh && \
+    DIR=gh_${GH_VERSION}_linux_$(dpkg --print-architecture) && \
+    URL="https://github.com/cli/cli/releases/download/v${GH_VERSION}" && \
+    curl -fsSLO "${URL}/${DIR}.tar.gz" && \
+    curl -fsSL "${URL}/gh_${GH_VERSION}_checksums.txt" | grep " ${DIR}.tar.gz$" | sha256sum -c - && \
+    tar -xzf ${DIR}.tar.gz && \
+    cp ${DIR}/bin/gh /usr/local/bin/gh && \
     rm -rf /tmp/gh_env/
 
 # Install AwsCLI
-ARG AWSCLI_VERSION=2.35.21
+ARG AWSCLI_VERSION=2.44.8
 RUN mkdir /tmp/awscli_env/ && \
     cd /tmp/awscli_env/ && \
-    wget "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-${AWSCLI_VERSION}.zip" && \
-    unzip awscli-exe-linux-x86_64-${AWSCLI_VERSION}.zip && \
+    curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m)-${AWSCLI_VERSION}.zip" -o awscli.zip && \
+    unzip -q awscli.zip && \
     ./aws/install && \
     rm -rf /tmp/awscli_env/
 
 # Install AzureCLI
-ARG AZURECLI_VERSION=2.88.0
+ARG AZURECLI_VERSION=2.94.1
 RUN mkdir -p /etc/apt/keyrings && \
     curl -sLS https://packages.microsoft.com/keys/microsoft.asc | \
     gpg --dearmor | \
@@ -120,14 +137,17 @@ RUN mkdir -p /etc/apt/keyrings && \
     # Use "python3 -m pip", not the "pip" console script: azure-cli's deb
     # ships that script with a shebang baked in from Microsoft's own build
     # environment (/mnt/repo/python_env/bin/python3), which doesn't exist here.
-    /opt/az/bin/python3 -m pip install --no-cache-dir --break-system-packages --upgrade "cryptography==${CRYPTOGRAPHY_VERSION}"
+    # pip and semver are upgraded for the same reason.
+    /opt/az/bin/python3 -m pip install --no-cache-dir --break-system-packages --upgrade \
+      pip "cryptography==${CRYPTOGRAPHY_VERSION}" "semver==3.1.3"
 
 # Install Google Cloud CLI
-ARG GCLOUD_VERSION=575.0.1
+ARG GCLOUD_VERSION=596.0.2
 RUN mkdir -p /tmp/gcloud_env/ && \
     cd /tmp/gcloud_env/ && \
-    wget "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-${GCLOUD_VERSION}-linux-x86_64.tar.gz" && \
-    tar -xzf google-cloud-cli-${GCLOUD_VERSION}-linux-x86_64.tar.gz -C /opt && \
+    GCLOUD_ARCH=$(uname -m | sed 's/^aarch64$/arm/') && \
+    wget "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-${GCLOUD_VERSION}-linux-${GCLOUD_ARCH}.tar.gz" && \
+    tar -xzf google-cloud-cli-${GCLOUD_VERSION}-linux-${GCLOUD_ARCH}.tar.gz -C /opt && \
     /opt/google-cloud-sdk/install.sh --quiet --usage-reporting=false --path-update=false --command-completion=false --rc-path=/dev/null && \
     ln -sf /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
     ln -sf /opt/google-cloud-sdk/bin/gsutil /usr/local/bin/gsutil && \
@@ -145,7 +165,7 @@ RUN mkdir -p /tmp/gcloud_env/ && \
     # other, and use --no-deps so nothing else in the pinned snapshot moves.
     BUNDLED_PY=$(find /opt/google-cloud-sdk/platform/bundledpythonunix -maxdepth 2 -type f -name "python3*" ! -name "*-config" | head -1) && \
     "$BUNDLED_PY" -m pip install --no-cache-dir --break-system-packages --force-reinstall --no-deps \
-      "cryptography==${CRYPTOGRAPHY_VERSION}" "pyOpenSSL==26.3.0" && \
+      "cryptography==${CRYPTOGRAPHY_VERSION}" "pyOpenSSL==26.5.1" && \
     # gsutil vendors urllib3's entire source tree, including urllib3's own
     # test-only dummy TLS server fixtures (dead weight here, and their
     # checked-in dummy private keys trip vulnerability scanners as if they
@@ -154,14 +174,16 @@ RUN mkdir -p /tmp/gcloud_env/ && \
     rm -rf /tmp/gcloud_env/
 
 # PowerShell Installation
-ARG PS_VERSION=7.6.3
-ARG PS_PACKAGE=powershell_${PS_VERSION}-1.deb_amd64.deb
-ARG PS_PACKAGE_URL=https://github.com/PowerShell/PowerShell/releases/download/v${PS_VERSION}/${PS_PACKAGE}
+# The tarball is used because upstream ships it for both amd64 and arm64;
+# its runtime libraries are installed in the first apt layer.
+ARG PS_VERSION=7.7.1
 ARG PS_INSTALL_VERSION=7
 
-RUN curl -sSL ${PS_PACKAGE_URL} -o /tmp/powershell.deb && \
-    apt-get install --no-install-recommends -y /tmp/powershell.deb && \
-    rm /tmp/powershell.deb
+RUN PS_ARCH=$(dpkg --print-architecture | sed 's/^amd64$/x64/') && \
+    mkdir -p /opt/microsoft/powershell/${PS_INSTALL_VERSION} && \
+    curl -fsSL "https://github.com/PowerShell/PowerShell/releases/download/v${PS_VERSION}/powershell-${PS_VERSION}-linux-${PS_ARCH}.tar.gz" -o /tmp/powershell.tar.gz && \
+    tar -xzf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/${PS_INSTALL_VERSION} && \
+    rm /tmp/powershell.tar.gz
 
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     LC_ALL=en_US.UTF-8 \

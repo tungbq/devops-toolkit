@@ -1,12 +1,12 @@
 {
   "python3": "3.12",
-  "ansible": "2.21.1",
-  "terraform": "1.15.8",
-  "kubectl": "1.36.2",
-  "helm": "3.21.3",
-  "githubcli": "2.96.0",
-  "awscli": "2.35.21",
-  "azurecli": "2.88.0",
-  "gcloudcli": "575.0.1",
-  "pwsh": "7.6.3"
+  "ansible": "2.21.7",
+  "terraform": "1.17.3",
+  "kubectl": "1.38.0",
+  "helm": "3.22.2",
+  "githubcli": "2.108.0",
+  "awscli": "2.44.8",
+  "azurecli": "2.94.1",
+  "gcloudcli": "596.0.2",
+  "pwsh": "7.7.1"
 }

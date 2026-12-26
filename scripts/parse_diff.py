@@ -7,8 +7,8 @@ def parse_git_diff(file_path):
     git_diff_output = subprocess.check_output(['git', 'diff', file_path], universal_newlines=True)
 
     # Define regex patterns to capture the key and versions
-    remove_pattern = re.compile(r'-\s+"(\w+)":\s"([\d\.]+)",')
-    add_pattern = re.compile(r'\+\s+"(\w+)":\s"([\d\.]+)",')
+    remove_pattern = re.compile(r'-\s+"(\w+)":\s"([\d\.]+)",?')
+    add_pattern = re.compile(r'\+\s+"(\w+)":\s"([\d\.]+)",?')
 
     # Find all matches
     removed = remove_pattern.findall(git_diff_output)

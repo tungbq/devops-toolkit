@@ -2,6 +2,10 @@
 
 This guide us how to use the `devops-toolkit` with serveral usecases
 
+## Daily work
+
+- Check [**daily_work**](./daily_work.md)
+
 ## Python
 
 - Check [**python_usage**](./python_usage.md)

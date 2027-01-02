@@ -55,6 +55,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Guides:
+      - Daily work: usage/daily_work.md
       - Ways to run it: usage/run_mode.md
       - Windows: usage/windows_usage.md
       - Terraform: usage/terraform_usage.md

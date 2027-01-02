@@ -25,7 +25,23 @@ RUN apt-get update && \
     jq \
     wget \
     unzip \
+    zip \
     openssh-client \
+    bash-completion \
+    bind9-dnsutils \
+    fzf \
+    iputils-ping \
+    less \
+    make \
+    mtr-tiny \
+    nano \
+    netcat-openbsd \
+    ripgrep \
+    rsync \
+    shellcheck \
+    tmux \
+    traceroute \
+    vim \
     locales \
     gss-ntlmssp \
     libicu74 \
@@ -96,6 +112,44 @@ RUN mkdir /tmp/helm_env/ && \
     tar -xzf ${TAR} && \
     mv linux-${ARCH}/helm /usr/local/bin/helm && \
     rm -rf /tmp/helm_env/
+
+# Install yq
+# The checksum file holds many hash types per line, SHA-256 is found by its
+# position in checksums_hashes_order
+ARG YQ_VERSION=4.55.1
+RUN mkdir /tmp/yq_env/ && \
+    cd /tmp/yq_env/ && \
+    BIN=yq_linux_$(dpkg --print-architecture) && \
+    URL="https://github.com/mikefarah/yq/releases/download/v${YQ_VERSION}" && \
+    curl -fsSL --remote-name-all "${URL}/${BIN}" "${URL}/checksums" "${URL}/checksums_hashes_order" && \
+    COLUMN=$(($(grep -n '^SHA-256$' checksums_hashes_order | cut -d: -f1) + 1)) && \
+    echo "$(awk -v bin="$BIN" -v col="$COLUMN" '$1 == bin { print $col }' checksums)  ${BIN}" | sha256sum -c - && \
+    install -m 755 ${BIN} /usr/local/bin/yq && \
+    rm -rf /tmp/yq_env/
+
+# Install kubelogin, needed by kubectl to sign in to AKS with Microsoft Entra ID
+ARG KUBELOGIN_VERSION=0.2.23
+RUN mkdir /tmp/kubelogin_env/ && \
+    cd /tmp/kubelogin_env/ && \
+    ARCH=$(dpkg --print-architecture) && \
+    ZIP=kubelogin-linux-${ARCH}.zip && \
+    URL="https://github.com/Azure/kubelogin/releases/download/v${KUBELOGIN_VERSION}/${ZIP}" && \
+    curl -fsSLO "${URL}" && \
+    echo "$(curl -fsSL "${URL}.sha256" | cut -d' ' -f1)  ${ZIP}" | sha256sum -c - && \
+    unzip ${ZIP} && \
+    install -m 755 bin/linux_${ARCH}/kubelogin /usr/local/bin/kubelogin && \
+    rm -rf /tmp/kubelogin_env/
+
+# Install mise, which adds more tools and other versions without a new image
+ARG MISE_VERSION=2027.1.0
+RUN mkdir /tmp/mise_env/ && \
+    cd /tmp/mise_env/ && \
+    BIN=mise-v${MISE_VERSION}-linux-$(dpkg --print-architecture | sed 's/^amd64$/x64/') && \
+    URL="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}" && \
+    curl -fsSLO "${URL}/${BIN}" && \
+    curl -fsSL "${URL}/SHASUMS256.txt" | grep " ./${BIN}$" | sha256sum -c - && \
+    install -m 755 ${BIN} /usr/local/bin/mise && \
+    rm -rf /tmp/mise_env/
 
 # Install GitHub CLI
 ARG GH_VERSION=2.108.0
@@ -209,6 +263,17 @@ RUN locale-gen $LANG && update-locale && \
                 exit 1 ; \
             } ; \
         }"
+
+# Tools that "mise install" adds to the saved folder, see daily-tools/config.toml
+COPY daily-tools/ /etc/mise/
+# Tools installed with mise come first, so a project can use its own version
+ENV PATH=/root/.local/share/mise/shims:$PATH
+
+COPY toolkit.bashrc /usr/local/share/toolkit.bashrc
+RUN echo '. /usr/local/share/toolkit.bashrc' >> /root/.bashrc && \
+    # Mounted code belongs to the host user, and git refuses folders of another
+    # user. That check protects shared machines, this container has one user.
+    git config --system --add safe.directory '*'
 
 # Set the working directory
 WORKDIR /root

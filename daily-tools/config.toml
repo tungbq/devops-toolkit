@@ -1,0 +1,36 @@
+# Tools for daily work. They are not in the image: "mise install" downloads them
+# into the saved state folder, checks them against mise.lock, and keeps them there.
+# Update with scripts/update_daily_tools.sh, never edit mise.lock by hand.
+
+[tools]
+# Kubernetes
+argocd = "3.6.7"
+k9s = "0.60.0"
+kubeconform = "0.8.0"
+kubectx = "0.11.0"
+kubens = "0.11.0"
+stern = "1.35.0"
+
+# Infrastructure as code
+opentofu = "1.13.14"
+"pypi:ansible-lint" = "26.11.1"
+terraform-docs = "0.25.1"
+tflint = "0.66.0"
+
+# Azure
+"github:Azure/azure-storage-azcopy" = "10.34.4"
+"github:microsoft/go-sqlcmd" = "1.11.0"
+
+# Security and checks
+actionlint = "1.7.12"
+age = "1.4.0"
+gitleaks = "8.30.1"
+pre-commit = "4.7.0"
+sops = "3.13.3"
+trivy = "0.77.0"
+
+# Load testing
+k6 = "2.4.0"
+
+# Python packages and versions, ansible-lint needs it
+uv = "0.14.0"

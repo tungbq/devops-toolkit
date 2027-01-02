@@ -9,6 +9,9 @@ on:
       - '.github/workflows/docker-image-ci.yml'
       - 'samples/**'
       - 'entrypoint.sh'
+      - 'toolkit.bashrc'
+      - 'compose.yaml'
+      - 'daily-tools/**'
       - 'toolkit_info.json'
       - '.trivyignore'
 
@@ -44,6 +47,14 @@ jobs:
         run: |
           echo "Run sample tool code inside toolkit"
           docker run --rm devops-toolkit-review:$GITHUB_SHA samples/run_sample.sh
+
+      - name: Check that settings survive a crash
+        run: scripts/test_persistence.sh "devops-toolkit-review:$GITHUB_SHA"
+
+      - name: Install and run the daily tools
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/test_daily_tools.sh "devops-toolkit-review:$GITHUB_SHA"
 
       - name: Scan image with Trivy (SARIF for PR annotations)
         uses: aquasecurity/trivy-action@v0.36.0

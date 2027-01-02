@@ -23,7 +23,14 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
@@ -60,6 +67,7 @@ jobs:
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
+          category: trivy-${{ matrix.arch }}
 
       - name: Fail PR on fixable CRITICAL/HIGH vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0

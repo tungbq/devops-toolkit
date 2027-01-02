@@ -92,6 +92,10 @@ docker run -it --name devops-toolkit-demo3 \
 - You can replace `$HOME/.dtc` with any desired folder path on your VM.
 - Remove the `-v $HOME/.dtc:/dtc` option if you do not wish to store configurations on the host (not recommended for configuration reuse).
 
+## Processors
+
+Images are made for Intel/AMD (`amd64`) and ARM (`arm64`), such as Apple silicon, AWS Graviton and Azure Cobalt. Docker picks the right one.
+
 ## Versioning
 
 We use the following versioning scheme:

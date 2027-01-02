@@ -40,3 +40,6 @@ terraform.rc
 # Website
 website/_site/
 website/__pycache__/
+
+# Your own Compose settings
+.env

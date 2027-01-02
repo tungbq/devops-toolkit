@@ -2,6 +2,8 @@
 
 The DevOps Toolkit image can be run in various modes. See [docker/container/run](https://docs.docker.com/reference/cli/docker/container/run/) for more information. Check the document below for further details.
 
+To keep one toolkit running and come back to it every day, see [Use the toolkit for daily work](./daily_work.md). The options below are for single runs.
+
 ## Run option
 
 Command: `docker run <RUN_OPTS> tungbq/devops-toolkit:<TAG>`, some of the common options can be used in any combination:

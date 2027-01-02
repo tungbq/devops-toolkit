@@ -62,7 +62,10 @@ if __name__ == "__main__":
         {"name": "awscli", "version_arg": "AWSCLI_VERSION"},
         {"name": "azurecli", "version_arg": "AZURECLI_VERSION"},
         {"name": "gcloudcli", "version_arg": "GCLOUD_VERSION"},
-        {"name": "pwsh", "version_arg": "PS_VERSION"}
+        {"name": "pwsh", "version_arg": "PS_VERSION"},
+        {"name": "yq", "version_arg": "YQ_VERSION"},
+        {"name": "kubelogin", "version_arg": "KUBELOGIN_VERSION"},
+        {"name": "mise", "version_arg": "MISE_VERSION"}
     ]
 
     for tool in tools:

@@ -1,0 +1,20 @@
+# A toolkit that keeps running, so you can come back to it every day.
+# Guide: docs/usage/daily_work.md
+
+services:
+  toolkit:
+    image: tungbq/devops-toolkit:${TOOLKIT_VERSION:-latest}
+    container_name: devops-toolkit
+    # Starts again after a crash or a reboot, but not after "docker compose stop"
+    restart: unless-stopped
+    # Cleans up finished background processes
+    init: true
+    # Lets you open "kubectl port-forward" and browser logins from the host
+    network_mode: host
+    volumes:
+      # Logins, settings, shell history and extra tools
+      - ${TOOLKIT_STATE:-${HOME}/.dtc}:/dtc
+      # Your code
+      - ${TOOLKIT_WORK:?Set TOOLKIT_WORK in .env to the folder with your code}:/work
+    working_dir: /work
+    command: sleep infinity

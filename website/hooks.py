@@ -7,18 +7,21 @@ from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Key in toolkit_info.json: (name, icon, guide)
+# Key in toolkit_info.json: (name, icon, guide in docs/usage or a link)
 TOOLS = {
-    "terraform": ("Terraform", "simple/terraform", "terraform"),
-    "ansible": ("Ansible", "simple/ansible", "ansible"),
-    "kubectl": ("kubectl", "simple/kubernetes", "kubectl"),
-    "helm": ("Helm", "simple/helm", "helm"),
-    "awscli": ("AWS CLI", "fontawesome/brands/aws", "awscli"),
-    "azurecli": ("Azure CLI", "material/microsoft-azure", "azurecli"),
-    "gcloudcli": ("Google Cloud CLI", "simple/googlecloud", "gcloudcli"),
-    "githubcli": ("GitHub CLI", "simple/github", "githubcli"),
-    "pwsh": ("PowerShell", "material/powershell", "powershell"),
-    "python3": ("Python", "simple/python", "python"),
+    "terraform": ("Terraform", "simple/terraform", "terraform_usage.md"),
+    "ansible": ("Ansible", "simple/ansible", "ansible_usage.md"),
+    "kubectl": ("kubectl", "simple/kubernetes", "kubectl_usage.md"),
+    "helm": ("Helm", "simple/helm", "helm_usage.md"),
+    "awscli": ("AWS CLI", "fontawesome/brands/aws", "awscli_usage.md"),
+    "azurecli": ("Azure CLI", "material/microsoft-azure", "azurecli_usage.md"),
+    "gcloudcli": ("Google Cloud CLI", "simple/googlecloud", "gcloudcli_usage.md"),
+    "githubcli": ("GitHub CLI", "simple/github", "githubcli_usage.md"),
+    "pwsh": ("PowerShell", "material/powershell", "powershell_usage.md"),
+    "python3": ("Python", "simple/python", "python_usage.md"),
+    "yq": ("yq", "material/code-braces", "https://mikefarah.gitbook.io/yq/"),
+    "kubelogin": ("kubelogin", "material/login", "https://azure.github.io/kubelogin/"),
+    "mise": ("mise", "material/toolbox-outline", "daily_work.md"),
 }
 
 HOME = """---

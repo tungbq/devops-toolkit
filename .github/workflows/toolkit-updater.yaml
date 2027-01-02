@@ -30,6 +30,16 @@ jobs:
       - name: Update Version
         run: python scripts/update_latest_version.py "./toolkit_info.json" "./Dockerfile" "./README.md"
 
+      - name: Install mise
+        uses: jdx/mise-action@v5
+        with:
+          install: false
+
+      - name: Update the daily tools
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/update_daily_tools.sh
+
       - name: Prepare PR changelog
         run: |
           # Init PR description

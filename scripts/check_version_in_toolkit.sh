@@ -14,6 +14,9 @@ awscli_version=$(cat "$toolkit_info_path" | jq -r '.awscli')
 azurecli_version=$(cat "$toolkit_info_path" | jq -r '.azurecli')
 gcloudcli_version=$(cat "$toolkit_info_path" | jq -r '.gcloudcli')
 pwsh_version=$(cat "$toolkit_info_path" | jq -r '.pwsh')
+yq_version=$(cat "$toolkit_info_path" | jq -r '.yq')
+kubelogin_version=$(cat "$toolkit_info_path" | jq -r '.kubelogin')
+mise_version=$(cat "$toolkit_info_path" | jq -r '.mise')
 
 # Print the versions
 echo "Desired version:"
@@ -27,6 +30,9 @@ echo "awscli_version=$awscli_version"
 echo "azurecli_version=$azurecli_version"
 echo "gcloudcli_version=$gcloudcli_version"
 echo "pwsh_version=$pwsh_version"
+echo "yq_version=$yq_version"
+echo "kubelogin_version=$kubelogin_version"
+echo "mise_version=$mise_version"
 
 # Define the tools and their expected versions
 declare -A tools=(
@@ -40,6 +46,9 @@ declare -A tools=(
   [az]="$azurecli_version"
   [gcloud]="$gcloudcli_version"
   [pwsh]="$pwsh_version"
+  [yq]="$yq_version"
+  [kubelogin]="$kubelogin_version"
+  [mise]="$mise_version"
   # Add more tools as needed
 )
 

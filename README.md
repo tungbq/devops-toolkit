@@ -23,6 +23,20 @@
 - **Security-First**: Every image is scanned for `CRITICAL`/`HIGH` vulnerabilities before merge and before publish, builds with fixable findings are blocked, and a CycloneDX SBOM is generated for every build — see [Security 🔒](#security-) below.
 - **Configuration Reusability**: Mounts host config folders for seamless reuse across sessions.
 
+## Use it every day
+
+Keep one toolkit running and come back to it. Logins, settings, shell history and extra tools are saved on your computer, and survive a crash, a restart or a new image version.
+
+```bash
+cp .env.example .env    # set the folder with your code
+docker compose up -d
+docker exec -it devops-toolkit bash
+
+mise install            # optional: k9s, argocd, stern, OpenTofu, tflint, trivy, sops, k6 and more
+```
+
+See the [**daily work guide**](./docs/usage/daily_work.md) for updates, backups and recovery.
+
 ## Getting Started
 
 > The commands below are written for a Bash host shell. Running from a Windows PowerShell host? See [**windows_usage**](./docs/usage/windows_usage.md) for the PowerShell-syntax equivalents.
@@ -121,8 +135,13 @@ Built on `ubuntu:24.04` base image
 | AzureCLI   | AZURECLI_VERSION=2.94.1 | [Check](https://learn.microsoft.com/en-us/cli/azure/release-notes-azure-cli) | [azurecli_usage](./docs/usage/azurecli_usage.md)   |
 | GCloudCLI  | GCLOUD_VERSION=596.0.2  | [Check](https://cloud.google.com/sdk/docs/release-notes)                     | [gcloudcli_usage](./docs/usage/gcloudcli_usage.md) |
 | PowerShell | PS_VERSION=7.7.1        | [Check](https://github.com/PowerShell/PowerShell/releases)                   | [powershell_usage](./docs/usage/powershell_usage.md) |
+| yq         | YQ_VERSION=4.55.1       | [Check](https://github.com/mikefarah/yq/releases)                            | [Documentation](https://mikefarah.gitbook.io/yq/) |
+| kubelogin  | KUBELOGIN_VERSION=0.2.23 | [Check](https://github.com/Azure/kubelogin/releases)                        | [Documentation](https://azure.github.io/kubelogin/) |
+| mise       | MISE_VERSION=2027.1.0   | [Check](https://github.com/jdx/mise/releases)                                | [daily_work](./docs/usage/daily_work.md#add-the-daily-tools) |
 
-And more tools to be implemented...
+Also included: Git, jq, tmux, vim, nano, fzf, ripgrep, ShellCheck, make, rsync, and network tools such as `dig`, `nc`, `mtr` and `traceroute`.
+
+More tools install with one command and stay installed: see [`daily-tools/config.toml`](./daily-tools/config.toml).
 
 ## Security 🔒
 

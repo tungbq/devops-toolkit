@@ -137,6 +137,15 @@ def main(output_file):
         pwsh_version = version_parser.check_github_release_version("PowerShell", "PowerShell/PowerShell", "v")
         versions["pwsh"] = pwsh_version
 
+        # yq
+        versions["yq"] = version_parser.check_github_release_version("yq", "mikefarah/yq")
+
+        # kubelogin
+        versions["kubelogin"] = version_parser.check_github_release_version("kubelogin", "Azure/kubelogin")
+
+        # mise
+        versions["mise"] = version_parser.check_github_release_version("mise", "jdx/mise")
+
         # Summary
         print("Summary:")
         print(versions)

@@ -13,7 +13,7 @@
           <button type="button" class="copy" title="Copy" aria-label="Copy the command" data-clipboard-text="{{ run }}">{% include ".icons/material/content-copy.svg" %}</button>
         </div>
         <div class="actions">
-          <a class="btn btn--primary" href="{{ 'usage/run_mode/' | url }}">Read the guide</a>
+          <a class="btn btn--primary" href="{{ 'usage/daily_work/' | url }}">Set it up for daily work</a>
           <a class="btn" href="https://hub.docker.com/r/tungbq/devops-toolkit">Docker Hub</a>
         </div>
       </div>
@@ -24,13 +24,13 @@
         <h2>What is inside</h2>
         <div class="tools">
           {% for name, icon, guide, version in tools %}
-            <a class="tool" href="{{ ('usage/' ~ guide ~ '_usage/') | url }}">
+            <a class="tool" href="{{ guide if '://' in guide else ('usage/' ~ guide.replace('.md', '/')) | url }}">
               {% include ".icons/" ~ icon ~ ".svg" %}
               <span><strong>{{ name }}</strong><code>{{ version }}</code></span>
             </a>
           {% endfor %}
         </div>
-        <p class="note">Also Git, jq, curl and an SSH client. For a fixed set of versions, use a <a href="https://github.com/tungbq/devops-toolkit/releases">release tag</a> instead of <code>latest</code>.</p>
+        <p class="note">Also Git, jq, tmux, vim, fzf, ripgrep and network tools. <code>mise install</code> adds k9s, Argo CD, OpenTofu, Trivy, k6 and <a href="{{ 'usage/daily_work/' | url }}#add-the-daily-tools">more</a>. For a fixed set of versions, use a <a href="https://github.com/tungbq/devops-toolkit/releases">release tag</a> instead of <code>latest</code>.</p>
       </div>
     </section>
 
@@ -41,7 +41,7 @@
           <div><dt>Same tools everywhere</dt><dd>One image for laptops, servers and pipelines.</dd></div>
           <div><dt>Checked before release</dt><dd>Installed versions are compared with the list above, and sample code for the tools is run.</dd></div>
           <div><dt>Scanned for vulnerabilities</dt><dd>A release is blocked when a serious finding has a fix available.</dd></div>
-          <div><dt>Keeps your settings</dt><dd>Mount your cloud, SSH and Kubernetes folders to use your own accounts.</dd></div>
+          <div><dt>Keeps your settings</dt><dd>Logins, settings and shell history survive a crash, a restart or a new version.</dd></div>
         </dl>
       </div>
     </section>
